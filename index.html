@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPMA PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0d0d0d;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 15px;
+  color: orange;
+  font-size: 22px;
+}
+
+.container { padding: 15px; }
+
+.tabs {
+  display: flex;
+  gap: 5px;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  background: #222;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.active { background: orange; color: black; }
+
+.card {
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.green { background: #00ff5e; color: black; }
+.red { background: #ff2e2e; }
+.purple { background: #b400ff; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+}
+
+.small-card {
+  background: #1a1a1a;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  margin-top: 5px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: orange;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+canvas {
+  margin-top: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>CPMA PRO</header>
+
+<div class="container">
+
+<div class="tabs">
+  <div class="tab active">Diário</div>
+  <div class="tab">Semanal</div>
+  <div class="tab">Mensal</div>
+  <div class="tab">Anual</div>
+</div>
+
+<div class="card green">
+  Faturamento
+  <div id="faturamento">R$ 0</div>
+</div>
+
+<div class="grid">
+  <div class="card red">
+    Despesas
+    <div id="despesas">R$ 0</div>
+  </div>
+
+  <div class="card purple">
+    Lucro
+    <div id="lucro">R$ 0</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="small-card">
+    Viagens
+    <div id="viagens">0</div>
+  </div>
+
+  <div class="small-card">
+    Horas
+    <div id="horas">0</div>
+  </div>
+
+  <div class="small-card">
+    KM
+    <div id="km">0</div>
+  </div>
+
+  <div class="small-card">
+    R$/Hora
+    <div id="horaValor">0</div>
+  </div>
+</div>
+
+<h3>Inserir Dados</h3>
+
+<input id="inputFaturamento" placeholder="Faturamento">
+<input id="inputDespesas" placeholder="Despesas">
+<input id="inputViagens" placeholder="Viagens">
+<input id="inputHoras" placeholder="Horas">
+<input id="inputKm" placeholder="KM">
+
+<button onclick="salvar()">Salvar</button>
+
+<canvas id="grafico"></canvas>
+
+</div>
+
+<script>
+
+let chart;
+
+function salvar() {
+  let dados = {
+    faturamento: Number(inputFaturamento.value),
+    despesas: Number(inputDespesas.value),
+    viagens: Number(inputViagens.value),
+    horas: Number(inputHoras.value),
+    km: Number(inputKm.value)
+  };
+
+  localStorage.setItem("cpma", JSON.stringify(dados));
+  carregar();
+}
+
+function carregar() {
+  let dados = JSON.parse(localStorage.getItem("cpma")) || {};
+
+  let faturamento = dados.faturamento || 0;
+  let despesas = dados.despesas || 0;
+  let lucro = faturamento - despesas;
+
+  document.getElementById("faturamento").innerText = "R$ " + faturamento.toFixed(2);
+  document.getElementById("despesas").innerText = "R$ " + despesas.toFixed(2);
+  document.getElementById("lucro").innerText = "R$ " + lucro.toFixed(2);
+
+  document.getElementById("viagens").innerText = dados.viagens || 0;
+  document.getElementById("horas").innerText = dados.horas || 0;
+  document.getElementById("km").innerText = dados.km || 0;
+
+  let valorHora = faturamento / (dados.horas || 1);
+  document.getElementById("horaValor").innerText = "R$ " + valorHora.toFixed(2);
+
+  atualizarGrafico(faturamento, despesas, lucro);
+}
+
+function atualizarGrafico(f, d, l) {
+  let ctx = document.getElementById("grafico");
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ["Faturamento", "Despesas", "Lucro"],
+      datasets: [{
+        data: [f, d, l]
+      }]
+    }
+  });
+}
+
+carregar();
+
+</script>
+
+</body>
+</html>
